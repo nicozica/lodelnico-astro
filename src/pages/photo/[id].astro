@@ -79,7 +79,7 @@ const hasText = Boolean(photo.contentHtmlNoImg && photo.contentHtmlNoImg.trim().
       
       <a 
         class="mobile-back-link"
-        href={`/${calculatedFromPage}/`} 
+        href={calculatedFromPage === 1 ? "/" : `/${calculatedFromPage}/`}
         id="mobile-back-link"
       >
         Back to gallery
