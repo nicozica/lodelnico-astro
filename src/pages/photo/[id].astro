@@ -54,6 +54,23 @@ const basicFallback = new Date(rawDateTime).toLocaleDateString('es-AR', {
 });
 const decodedTitle = he.decode(photo.title);
 
+function getSocialPhotoImage(image: string): { url: string; width?: number; height?: number } | undefined {
+  try {
+    const url = new URL(image.replace(/&(?:amp|#0*38);/g, '&'));
+    if (url.protocol !== 'https:' || !/\.(?:avif|jpe?g|png|webp)$/i.test(url.pathname)) return undefined;
+
+    const resize = url.searchParams.get('resize')?.match(/^(\d+),(\d+)$/);
+    return {
+      url: url.href,
+      ...(resize ? { width: Number(resize[1]), height: Number(resize[2]) } : {})
+    };
+  } catch {
+    return undefined;
+  }
+}
+
+const socialPhoto = getSocialPhotoImage(photo.image);
+
 // Check if photo has additional text content for conditional styling
 const hasText = Boolean(photo.contentHtmlNoImg && photo.contentHtmlNoImg.trim().length);
 ---
@@ -61,6 +78,9 @@ const hasText = Boolean(photo.contentHtmlNoImg && photo.contentHtmlNoImg.trim().
 <BaseLayout 
   title={`${decodedTitle} - Estás en lo del Nico.`}
   description={`Photo: ${decodedTitle}`}
+  image={socialPhoto?.url}
+  imageWidth={socialPhoto?.width}
+  imageHeight={socialPhoto?.height}
   showHero={false}
 >
   <main class={`photo-page ${hasText ? 'has-text' : 'no-text'}`}>
